@@ -35,7 +35,7 @@ function Checkout() {
 
     setLoading(true);
     try {
-      const res = await fetch('https://e-commerce-production-fa5d.up.railway.app/api/orders', {
+      const res = await fetch('https://e-commerce-jd9t.vercel.app/api/orders', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
