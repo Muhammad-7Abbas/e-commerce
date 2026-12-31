@@ -6,6 +6,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // True until the saved login has been restored from localStorage.
+  // Pages like /admin must wait for this, otherwise a direct load or
+  // refresh sees user === null for a moment and redirects to home.
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
@@ -16,6 +20,7 @@ export function AuthProvider({ children }) {
       setUser(JSON.parse(savedUser));
       setIsLoggedIn(true);
     }
+    setAuthLoading(false);
   }, []);
 
   const login = (userData, userToken) => {
@@ -35,7 +40,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoggedIn, authLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

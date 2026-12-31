@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Loader from '../components/Loader.jsx';
 
 function Admin() {
-  const { user, token } = useAuth();
+  const { user, token, authLoading } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({});
@@ -35,6 +35,9 @@ function Admin() {
   });
 
   useEffect(() => {
+    // Wait until the saved login is restored; on a direct load / refresh
+    // user is null for a moment even when logged in as admin.
+    if (authLoading) return;
     if (!user || user.role !== 'admin') {
       navigate('/');
       return;
@@ -42,7 +45,7 @@ function Admin() {
     fetchStats();
     fetchOrders();
     fetchProducts();
-  }, [user]);
+  }, [user, authLoading]);
 
   const fetchStats = async () => {
     try {
