@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Loader from '../components/Loader.jsx';
 
-function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, setCategories }) {
+function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, setCategories, dealsOnly, setDealsOnly }) {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,7 +13,7 @@ function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCatego
 
   useEffect(() => {
     filterProducts();
-  }, [searchQuery, selectedCategory, products]);
+  }, [searchQuery, selectedCategory, dealsOnly, products]);
 
   const fetchProducts = async () => {
     try {
@@ -49,6 +49,11 @@ function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCatego
       result = result.filter((product) => product.category === selectedCategory);
     }
 
+    // Today's Deals: products $200 or less
+    if (dealsOnly) {
+      result = result.filter((product) => product.price <= 200);
+    }
+
     setFilteredProducts(result);
   };
 
@@ -66,7 +71,7 @@ function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCatego
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Active Filters Display */}
-        {(searchQuery || selectedCategory !== 'All') && (
+        {(searchQuery || selectedCategory !== 'All' || dealsOnly) && (
           <div className="bg-white rounded-lg shadow-sm p-3 mb-4 flex flex-wrap items-center gap-2">
             <span className="text-sm text-gray-600">Filters:</span>
             {searchQuery && (
@@ -79,6 +84,12 @@ function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCatego
               <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center gap-1">
                 Category: {selectedCategory}
                 <button onClick={() => setSelectedCategory('All')} className="hover:text-green-600">×</button>
+              </span>
+            )}
+            {dealsOnly && (
+              <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm flex items-center gap-1">
+                Today's Deals: $200 or less
+                <button onClick={() => setDealsOnly(false)} className="hover:text-yellow-600">×</button>
               </span>
             )}
           </div>
@@ -98,6 +109,7 @@ function Home({ searchQuery, setSearchQuery, selectedCategory, setSelectedCatego
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('All');
+                setDealsOnly(false);
               }}
               className="text-[#007185] hover:text-[#c7511f] hover:underline font-medium"
             >

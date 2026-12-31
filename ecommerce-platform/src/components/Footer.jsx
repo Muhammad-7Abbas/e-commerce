@@ -1,7 +1,22 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingBag, Mail, Phone, MapPin } from 'lucide-react';
 
-function Footer() {
+function Footer({ categories, setSelectedCategory, setSearchQuery, setDealsOnly }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Show only the real categories from the products in the database.
+  // The old list (Electronics / Sports / Accessories) had no products
+  // and its items had no click handler at all, so nothing happened.
+  const realCategories = (categories || []).filter((cat) => cat !== 'All');
+
+  const showCategory = (cat) => {
+    setSearchQuery('');
+    setDealsOnly(false);
+    setSelectedCategory(cat);
+    if (location.pathname !== '/') navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   return (
     <footer className="bg-gray-800 text-white mt-16">
       <div className="max-w-7xl mx-auto px-4 py-12">
@@ -32,15 +47,22 @@ function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">Categories</h3>
             <ul className="space-y-2 text-gray-400">
-              <li className="hover:text-white transition cursor-pointer">Electronics</li>
-              <li className="hover:text-white transition cursor-pointer">Sports</li>
-              <li className="hover:text-white transition cursor-pointer">Accessories</li>
-              <li className="hover:text-white transition cursor-pointer">Home</li>
+              {realCategories.length === 0 ? (
+                <li className="text-sm">Loading categories...</li>
+              ) : (
+                realCategories.map((cat) => (
+                  <li key={cat}>
+                    <button onClick={() => showCategory(cat)} className="hover:text-white transition">
+                      {cat}
+                    </button>
+                  </li>
+                ))
+              )}
             </ul>
           </div>
 
           {/* Contact */}
-          <div>
+          <div id="contact">
             <h3 className="text-lg font-semibold mb-4">Contact Us</h3>
             <ul className="space-y-3 text-gray-400">
               <li className="flex items-center gap-2">

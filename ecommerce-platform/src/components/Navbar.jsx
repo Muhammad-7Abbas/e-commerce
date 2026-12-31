@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { ShoppingCart, Search, Menu, X, MapPin, ChevronDown } from 'lucide-react';
 
-function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, categories }) {
+function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, categories, setDealsOnly }) {
   const { user, isLoggedIn, logout } = useAuth();
   const { getCartCount } = useCart();
   const navigate = useNavigate();
@@ -18,6 +18,47 @@ function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCate
   };
 
   const closeMenu = () => setMobileMenuOpen(false);
+
+  // Go to home and clear every filter (search, category, deals)
+  const goHome = () => {
+    setSearchQuery('');
+    setSelectedCategory('All');
+    setDealsOnly(false);
+    if (location.pathname !== '/') navigate('/');
+    closeMenu();
+  };
+
+  // Show only one real category, e.g. Shoes or Dress
+  const showCategory = (cat) => {
+    setSearchQuery('');
+    setDealsOnly(false);
+    setSelectedCategory(cat);
+    if (location.pathname !== '/') navigate('/');
+    closeMenu();
+  };
+
+  // Today's Deals = products $200 or less (see Home.jsx)
+  const showDeals = () => {
+    setSearchQuery('');
+    setSelectedCategory('All');
+    setDealsOnly(true);
+    if (location.pathname !== '/') navigate('/');
+    closeMenu();
+  };
+
+  // Customer Service = contact details in the footer
+  const goCustomerService = () => {
+    closeMenu();
+    const scrollToContact = () => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    };
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(scrollToContact, 300);
+    } else {
+      scrollToContact();
+    }
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -62,6 +103,7 @@ function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCate
                   value={selectedCategory}
                   onChange={(e) => {
                     setSelectedCategory(e.target.value);
+                    setDealsOnly(false);
                     if (location.pathname !== '/') navigate('/');
                   }}
                   className="bg-gray-100 text-gray-700 text-xs px-2 py-2.5 rounded-l-md border-r border-gray-300 focus:outline-none h-full cursor-pointer hover:bg-gray-200"
@@ -145,22 +187,24 @@ function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCate
         </div>
       </nav>
 
-      {/* Bottom Bar (Categories) */}
+      {/* Bottom Bar (Categories) — every item does something real.
+          Registry / Gift Cards / Sell have no page or backend in this shop,
+          so they are replaced by the real product categories. */}
       <div className="bg-[#232f3e] px-4 py-1.5 hidden md:block">
         <div className="max-w-7xl mx-auto flex items-center gap-1 text-sm overflow-x-auto">
-          <button 
-            onClick={() => setMobileMenuOpen(true)}
+          <button
+            onClick={goHome}
             className="flex items-center gap-1 hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded font-bold text-white shrink-0"
           >
             <Menu size={18} />
             <span>All</span>
           </button>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Home</Link>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Today's Deals</Link>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Customer Service</Link>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Registry</Link>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Gift Cards</Link>
-          <Link to="/" className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Sell</Link>
+          <button onClick={goHome} className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Home</button>
+          <button onClick={showDeals} className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Today's Deals</button>
+          {(categories || []).filter((cat) => cat !== 'All').map((cat) => (
+            <button key={cat} onClick={() => showCategory(cat)} className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">{cat}</button>
+          ))}
+          <button onClick={goCustomerService} className="text-white hover:outline hover:outline-1 hover:outline-white px-2 py-1 rounded whitespace-nowrap">Customer Service</button>
         </div>
       </div>
 
@@ -181,8 +225,13 @@ function Navbar({ searchQuery, setSearchQuery, selectedCategory, setSelectedCate
             </button>
           </form>
 
-          <Link to="/" className="block py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white" onClick={closeMenu}>Home</Link>
-          
+          <Link to="/" className="block py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white" onClick={goHome}>Home</Link>
+          <button onClick={showDeals} className="block w-full text-left py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white">Today's Deals</button>
+          {(categories || []).filter((cat) => cat !== 'All').map((cat) => (
+            <button key={cat} onClick={() => showCategory(cat)} className="block w-full text-left py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white">{cat}</button>
+          ))}
+          <button onClick={goCustomerService} className="block w-full text-left py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white">Customer Service</button>
+
           {isLoggedIn ? (
             <>
               <Link to="/orders" className="block py-2 hover:bg-[#37475a] px-2 rounded text-sm text-white" onClick={closeMenu}>My Orders</Link>

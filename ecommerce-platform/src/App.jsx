@@ -17,6 +17,8 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [categories, setCategories] = useState(['All']);
+  // Today's Deals = products priced $200 or less
+  const [dealsOnly, setDealsOnly] = useState(false);
   
   const location = useLocation();
   
@@ -32,6 +34,8 @@ function App() {
           selectedCategory={selectedCategory}
           setSelectedCategory={setSelectedCategory}
           categories={categories}
+          dealsOnly={dealsOnly}
+          setDealsOnly={setDealsOnly}
         />
       )}
       <main className="flex-1">
@@ -43,6 +47,8 @@ function App() {
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               setCategories={setCategories}
+              dealsOnly={dealsOnly}
+              setDealsOnly={setDealsOnly}
             />
           } />
           <Route path="/product/:id" element={<ProductDetails />} />
@@ -56,7 +62,14 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {!hideLayout && <Footer />}
+      {!hideLayout && (
+        <Footer
+          categories={categories}
+          setSelectedCategory={setSelectedCategory}
+          setSearchQuery={setSearchQuery}
+          setDealsOnly={setDealsOnly}
+        />
+      )}
     </div>
   );
 }
