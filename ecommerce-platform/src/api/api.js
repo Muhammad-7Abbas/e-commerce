@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'https://e-commerce-production-fa5d.up.railway.app/api';
+const API_URL = 'https://e-commerce-jd9t.vercel.app/api';
 
 const api = axios.create({
   baseURL: API_URL,
